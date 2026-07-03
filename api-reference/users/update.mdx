@@ -1,0 +1,98 @@
+---
+title: "Update a User — PUT /users/{id}"
+sidebarTitle: "Update User"
+description: "PUT /users/{id} replaces a user document's fields using $set. Requires name, age, and email. Returns the updated user or 404 if not found."
+---
+
+The `PUT /users/{id}` endpoint updates an existing user document identified by its MongoDB ObjectId. The controller calls `find_one_and_update` with a `$set` operator, replacing the stored `name`, `age`, and `email` fields with the values provided in the request body. After a successful update, the controller re-fetches the document and returns the latest state. If no document matches the given `id`, the API returns HTTP `404 Not Found`.
+
+**PUT** `/users/{id}`
+
+## Path Parameters
+
+<ParamField path="id" type="string" required>
+  MongoDB ObjectId (24-character hex string) identifying the user document to update. Example: `64a1b2c3d4e5f6789abcdef0`.
+</ParamField>
+
+## Request Body
+
+<ParamField body="name" type="string" required>
+  The user's updated full name.
+</ParamField>
+
+<ParamField body="age" type="integer" required>
+  The user's updated age.
+</ParamField>
+
+<ParamField body="email" type="string" required>
+  The user's updated email address.
+</ParamField>
+
+<Note>
+  PUT replaces all fields via MongoDB's `$set` operator — all three fields (`name`, `age`, `email`) must be provided in every request. Omitting a field will cause a Pydantic validation error since all three are required by the `User` model.
+</Note>
+
+## Response Fields
+
+<ResponseField name="id" type="string">
+  The MongoDB ObjectId serialized as a 24-character hexadecimal string.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  The user's updated full name.
+</ResponseField>
+
+<ResponseField name="age" type="integer">
+  The user's updated age.
+</ResponseField>
+
+<ResponseField name="email" type="string">
+  The user's updated email address.
+</ResponseField>
+
+## Example Request
+
+```bash
+curl -X PUT http://localhost:5000/users/64a1b2c3d4e5f6789abcdef0 \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Alice Updated", "age": 31, "email": "alice_new@example.com"}'
+```
+
+### Request Body
+
+```json
+{
+  "name": "Alice Updated",
+  "age": 31,
+  "email": "alice_new@example.com"
+}
+```
+
+## Example Response
+
+A successful request returns HTTP `200 OK` with the full updated user document.
+
+```json
+{
+  "id": "64a1b2c3d4e5f6789abcdef0",
+  "name": "Alice Updated",
+  "age": 31,
+  "email": "alice_new@example.com"
+}
+```
+
+## Error Responses
+
+### 404 Not Found
+
+Returned when no user document exists for the provided `id`.
+
+```json
+{
+  "detail": "User Not Found!"
+}
+```
+
+<Warning>
+  Passing a malformed ObjectId string (not a valid 24-character hex value) will cause a `bson.errors.InvalidId` exception before the database is queried. Ensure `id` is a properly formatted ObjectId.
+</Warning>

@@ -1,0 +1,164 @@
+---
+title: "FastAPI CRUD MongoDB: Lightweight REST API Starter"
+sidebarTitle: "Introduction"
+description: "FastAPI CRUD MongoDB is a REST API built with FastAPI and PyMongo providing full CRUD for Users and Tasks on a local MongoDB backend."
+---
+
+FastAPI CRUD MongoDB is a lightweight REST API starter that demonstrates full create, read, update, and delete operations over two resources — **Users** and **Tasks** — using the modern Python web framework [FastAPI](https://fastapi.tiangolo.com/), the official MongoDB driver [PyMongo](https://pymongo.readthedocs.io/), and [Pydantic](https://docs.pydantic.dev/) for data validation. The project is designed to be simple and readable, making it an ideal reference for developers learning how to wire FastAPI to a MongoDB backend without the overhead of an ODM like Beanie or MongoEngine.
+
+<Note>
+  MongoDB must be installed and running locally before starting the server. The
+  application connects to the default host `localhost` on port `27017` with no
+  authentication required. Download MongoDB Community Edition at
+  [mongodb.com/try/download/community](https://www.mongodb.com/try/download/community).
+</Note>
+
+## Resources
+
+The API manages two top-level resources, each backed by its own MongoDB collection.
+
+### User
+
+Defined in `app/models/user.py` using Pydantic's `BaseModel`:
+
+| Field   | Type            | Required | Description                              |
+| ------- | --------------- | -------- | ---------------------------------------- |
+| `id`    | `string`        | No       | MongoDB ObjectId serialised as a string. Auto-assigned on creation. |
+| `name`  | `string`        | Yes      | Display name of the user.                |
+| `age`   | `integer`       | Yes      | Age of the user.                         |
+| `email` | `string`        | Yes      | Email address of the user.               |
+
+### Task
+
+Defined in `app/models/task.py`. A separate `TaskUpdate` model makes every field optional so partial updates are safe:
+
+| Field         | Type            | Required | Default | Description                                      |
+| ------------- | --------------- | -------- | ------- | ------------------------------------------------ |
+| `id`          | `string`        | No       | —       | MongoDB ObjectId serialised as a string.          |
+| `title`       | `string`        | Yes      | —       | Short title of the task.                         |
+| `description` | `string`        | Yes      | —       | Detailed description of the task.                |
+| `completed`   | `boolean`       | No       | `false` | Whether the task has been completed.             |
+| `created_by`  | `string`        | Yes      | —       | Name or identifier of the task owner.            |
+
+## Project Layout
+
+```
+fastapi-CRUD-MongoDB/
+├── main.py                  # FastAPI app factory and router registration
+├── requirements.txt         # Pinned dependencies
+└── app/
+    ├── config/
+    │   ├── db.py            # PyMongo MongoClient connection
+    │   └── docs.py          # OpenAPI tag metadata (api_tags)
+    ├── models/
+    │   ├── user.py          # User Pydantic model
+    │   └── task.py          # Task and TaskUpdate Pydantic models
+    ├── schemas/
+    │   ├── user.py          # user_entity / users_entity serialisers
+    │   └── task.py          # task_entity / tasks_entity / task_update_entity serialisers
+    ├── controllers/
+    │   ├── user.py          # UserController — business logic + DB calls
+    │   └── task.py          # TaskController — business logic + DB calls
+    └── routes/
+        ├── home.py          # GET / welcome endpoint
+        ├── user.py          # /users CRUD router
+        └── task.py          # /tasks CRUD router
+```
+
+- **`config/`** — infrastructure concerns: the database connection and OpenAPI metadata live here, keeping them separate from application code.
+- **`models/`** — Pydantic models that serve as both request bodies and response schemas. FastAPI uses these for automatic validation and serialisation.
+- **`schemas/`** — plain functions that convert raw MongoDB documents (which use `_id`) into API-friendly dicts (which use `id`).
+- **`controllers/`** — the business-logic layer. Routes delegate all database interaction to controller classes, keeping route handlers thin.
+- **`routes/`** — `APIRouter` instances grouped by tag. Each router is registered in `main.py` via `app.include_router(...)`.
+
+## Application Entry Point
+
+`main.py` creates the FastAPI application, wires the OpenAPI metadata, and registers all three routers:
+
+```python
+from fastapi import FastAPI
+
+from app.routes.home import home_router
+from app.routes.user import user_router
+from app.routes.task import task_router
+from app.config.docs import api_tags
+
+app = FastAPI(
+    title='FASTAPI + MongoDB',
+    description='Learning FastAPI with MongoDB ...',
+    version='2025.0.1.0',
+    openapi_tags=api_tags
+)
+
+app.include_router(home_router)
+app.include_router(user_router)
+app.include_router(task_router)
+```
+
+`api_tags` is defined in `app/config/docs.py` and provides human-readable descriptions for each tag group shown in the interactive docs:
+
+```python
+api_tags = [
+    {
+        'name': 'User',
+        'description': 'The user CRUD'
+    },
+    {
+        'name': 'Task',
+        'description': 'The tasks CRUD'
+    }
+]
+```
+
+## Database Connection
+
+`app/config/db.py` initialises a PyMongo `MongoClient` with no arguments, which connects to `localhost:27017` by default:
+
+```python
+from pymongo import MongoClient
+
+mong_conn = MongoClient()
+```
+
+Controllers import `mong_conn` directly and access collections through it (e.g. `mong_conn["db_name"]["users"]`).
+
+## Interactive API Documentation
+
+FastAPI automatically generates two interactive documentation UIs at runtime — no extra configuration required:
+
+| UI          | URL       | Description                                         |
+| ----------- | --------- | --------------------------------------------------- |
+| Swagger UI  | `/docs`   | Try every endpoint directly from the browser.       |
+| ReDoc       | `/redoc`  | Clean, read-only reference layout.                  |
+
+Both UIs are powered by the OpenAPI schema that FastAPI derives from your Pydantic models and route definitions.
+
+## Dependencies
+
+The project intentionally keeps its dependency footprint minimal:
+
+| Package              | Version   | Purpose                                         |
+| -------------------- | --------- | ----------------------------------------------- |
+| `fastapi[standard]`  | `0.122.0` | Web framework, validation, and OpenAPI support. |
+| `pymongo`            | `4.15.4`  | Official MongoDB driver for Python.             |
+
+`fastapi[standard]` bundles Pydantic v2, Starlette, and Uvicorn so no additional runtime packages are needed.
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card
+    title="Quickstart"
+    icon="rocket"
+    href="/quickstart"
+  >
+    Install dependencies, start the server, and make your first API call in under five minutes.
+  </Card>
+  <Card
+    title="API Reference"
+    icon="book-open"
+    href="/api-reference/overview"
+  >
+    Explore every endpoint, request body, and response schema for Users and Tasks.
+  </Card>
+</CardGroup>

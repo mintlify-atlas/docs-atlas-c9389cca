@@ -1,0 +1,49 @@
+---
+title: "Delete a User — DELETE /users/{id}"
+sidebarTitle: "Delete User"
+description: "DELETE /users/{id} removes a user document from MongoDB by ObjectId. Returns HTTP 204 No Content on success, 404 if not found."
+---
+
+The `DELETE /users/{id}` endpoint permanently removes a user document from the MongoDB `local.user` collection. The controller uses `find_one_and_delete` to atomically locate and delete the document matching the provided ObjectId. On success it returns an HTTP `204 No Content` response with an empty body. If no document is found for the given `id`, the API raises HTTP `404 Not Found`.
+
+**DELETE** `/users/{id}`
+
+## Path Parameters
+
+<ParamField path="id" type="string" required>
+  MongoDB ObjectId (24-character hex string) identifying the user document to delete. Example: `64a1b2c3d4e5f6789abcdef0`.
+</ParamField>
+
+## Example Request
+
+```bash
+curl -X DELETE http://localhost:5000/users/64a1b2c3d4e5f6789abcdef0
+```
+
+## Example Response
+
+A successful deletion returns HTTP `204 No Content` with no response body.
+
+```json
+
+```
+
+<Note>
+  The response body is intentionally empty on success (HTTP `204 No Content`). No user object is returned — use `GET /users/{id}` before deletion if you need to capture the document's data.
+</Note>
+
+## Error Responses
+
+### 404 Not Found
+
+Returned when no user document exists for the provided `id`.
+
+```json
+{
+  "detail": "User Not Found!"
+}
+```
+
+<Warning>
+  Deletion is **permanent**. There is no soft-delete or recycle bin — once a document is removed from the collection it cannot be recovered through this API.
+</Warning>

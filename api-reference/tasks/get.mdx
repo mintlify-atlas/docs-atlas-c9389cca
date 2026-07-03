@@ -1,0 +1,66 @@
+---
+title: "Get a Task by ID — GET /tasks/{id}"
+sidebarTitle: "Get Task"
+description: "GET /tasks/{id} retrieves a single task document by its MongoDB ObjectId. Returns 404 if the task does not exist."
+---
+
+The `GET /tasks/{id}` endpoint looks up a single task document in MongoDB using the provided ObjectId string. The controller calls `find_one({'_id': ObjectId(id)})`, converts the raw BSON document to a clean Python dict via `task_entity()`, and returns it as a JSON response. If no document matches the given `id`, the server raises an `HTTPException` with status `404` and the detail message `"Task Not Found!"`.
+
+**GET** `/tasks/{id}`
+
+## Path Parameters
+
+<ParamField path="id" type="string" required>
+  MongoDB ObjectId expressed as a 24-character hex string (e.g. `64a1b2c3d4e5f6789abcde01`). This value is the `id` field returned when a task is created.
+</ParamField>
+
+## Response Fields
+
+<ResponseField name="id" type="string">
+  MongoDB ObjectId serialised as a 24-character hex string.
+</ResponseField>
+
+<ResponseField name="title" type="string">
+  The short title of the task.
+</ResponseField>
+
+<ResponseField name="description" type="string">
+  A detailed description of what the task involves.
+</ResponseField>
+
+<ResponseField name="completed" type="boolean">
+  Whether the task has been completed. Defaults to `false`.
+</ResponseField>
+
+<ResponseField name="created_by" type="string">
+  Identifier for the user who created the task.
+</ResponseField>
+
+## Example Request
+
+```bash
+curl http://localhost:5000/tasks/64a1b2c3d4e5f6789abcde01
+```
+
+## Example Response
+
+```json
+{
+  "id": "64a1b2c3d4e5f6789abcde01",
+  "title": "Buy groceries",
+  "description": "Milk, eggs, bread",
+  "completed": false,
+  "created_by": "alice@example.com"
+}
+```
+
+## Error Responses
+
+| Status | Detail | Cause |
+|--------|--------|-------|
+| `404 Not Found` | `"Task Not Found!"` | No task document exists in MongoDB with the provided `id`. |
+| `500 Internal Server Error` | Server error message | Database connection failure or malformed ObjectId string. |
+
+<Warning>
+  Passing a string that is not a valid 24-character hex ObjectId (e.g. `"abc"`) will cause `bson.errors.InvalidId` to be raised by the `ObjectId()` constructor, resulting in a `500` error. Always supply a well-formed ObjectId obtained from a previous create or list response.
+</Warning>

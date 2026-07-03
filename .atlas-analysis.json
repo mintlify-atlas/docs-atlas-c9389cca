@@ -1,0 +1,85 @@
+{
+  "projectType": "api-service",
+  "projectName": "FastAPI CRUD MongoDB",
+  "projectDescription": "A lightweight REST API built with FastAPI and MongoDB that provides full CRUD operations for Users and Tasks.",
+  "theme": "luma",
+  "primaryColor": "#08e665",
+  "lightColor": "#041d2b",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/project-structure",
+              "guides/configuration",
+              "guides/data-models"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api-reference/overview"
+            ]
+          },
+          {
+            "group": "Users",
+            "pages": [
+              "api-reference/users/list",
+              "api-reference/users/get",
+              "api-reference/users/create",
+              "api-reference/users/update",
+              "api-reference/users/delete"
+            ]
+          },
+          {
+            "group": "Tasks",
+            "pages": [
+              "api-reference/tasks/list",
+              "api-reference/tasks/get",
+              "api-reference/tasks/create",
+              "api-reference/tasks/update",
+              "api-reference/tasks/delete"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Full CRUD operations for Users (create, read, update, delete)",
+    "Full CRUD operations for Tasks (create, read, update, delete)",
+    "Built with FastAPI for high performance and automatic OpenAPI docs",
+    "MongoDB integration via PyMongo for flexible document storage",
+    "Pydantic models for request/response validation",
+    "Separation of concerns via controllers, models, schemas, and routes"
+  ],
+  "publicApiSurface": [
+    "GET / — Home/welcome endpoint",
+    "GET /users/ — List all users",
+    "GET /users/{id} — Get a single user by ID",
+    "POST /users/ — Create a new user",
+    "PUT /users/{id} — Update an existing user",
+    "DELETE /users/{id} — Delete a user",
+    "GET /tasks/ — List all tasks",
+    "GET /tasks/{id} — Get a single task by ID",
+    "POST /tasks/ — Create a new task",
+    "PUT /tasks/{id} — Update an existing task",
+    "DELETE /tasks/{id} — Delete a task"
+  ]
+}

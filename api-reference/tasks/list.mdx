@@ -1,0 +1,68 @@
+---
+title: "List All Tasks — GET /tasks/"
+sidebarTitle: "List Tasks"
+description: "GET /tasks/ returns an array of all task documents in MongoDB. Each task includes id, title, description, completed status, and created_by."
+---
+
+The `GET /tasks/` endpoint retrieves every task document stored in MongoDB and returns them as a JSON array. No filtering, pagination, or authentication parameters are required. If no tasks exist in the collection yet, the endpoint returns an empty array (`[]`) rather than an error — making it safe to call at any time without defensive handling on the client.
+
+**GET** `/tasks/`
+
+## Response Fields
+
+<ResponseField name="id" type="string">
+  MongoDB ObjectId serialised as a 24-character hex string. Generated automatically by MongoDB on insert.
+</ResponseField>
+
+<ResponseField name="title" type="string">
+  The short title of the task.
+</ResponseField>
+
+<ResponseField name="description" type="string">
+  A detailed description of what the task involves.
+</ResponseField>
+
+<ResponseField name="completed" type="boolean">
+  Whether the task has been completed. Defaults to `false` when a task is first created.
+</ResponseField>
+
+<ResponseField name="created_by" type="string">
+  Identifier for the user who created the task (e.g. an email address or username).
+</ResponseField>
+
+## Example Request
+
+```bash
+curl http://localhost:5000/tasks/
+```
+
+## Example Response
+
+```json
+[
+  {
+    "id": "64a1b2c3d4e5f6789abcde01",
+    "title": "Buy groceries",
+    "description": "Milk, eggs, bread",
+    "completed": false,
+    "created_by": "alice@example.com"
+  },
+  {
+    "id": "64a1b2c3d4e5f6789abcde02",
+    "title": "Write unit tests",
+    "description": "Cover all controller methods with pytest",
+    "completed": true,
+    "created_by": "bob@example.com"
+  }
+]
+```
+
+<Tip>
+  When the `task` collection is empty, the response is `[]` with an HTTP 200 status — not a 404. No special error handling is needed for the empty-list case.
+</Tip>
+
+## Error Responses
+
+| Status | Detail | Cause |
+|--------|--------|-------|
+| `500 Internal Server Error` | Server error message | Database connection failure or unexpected exception. |

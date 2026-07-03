@@ -1,0 +1,88 @@
+---
+title: "Create a New User — POST /users/"
+sidebarTitle: "Create User"
+description: "POST /users/ inserts a new user document into MongoDB. Requires name, age, and email in the request body. Returns the created user with its id."
+---
+
+The `POST /users/` endpoint accepts a JSON request body containing `name`, `age`, and `email`, validates it against the `User` Pydantic model, and inserts the resulting document into the MongoDB `local.user` collection. After a successful insertion, the controller fetches the newly created document by its `inserted_id` and returns it — including the MongoDB-assigned `id` — as a JSON object. If the insertion fails, the API returns HTTP `400 Bad Request`.
+
+**POST** `/users/`
+
+## Request Body
+
+<ParamField body="name" type="string" required>
+  The user's full name.
+</ParamField>
+
+<ParamField body="age" type="integer" required>
+  The user's age.
+</ParamField>
+
+<ParamField body="email" type="string" required>
+  The user's email address.
+</ParamField>
+
+<Tip>
+  Do **not** include `id` in the request body. MongoDB generates the ObjectId automatically on insertion, and it is returned in the response.
+</Tip>
+
+## Response Fields
+
+<ResponseField name="id" type="string">
+  The MongoDB-assigned ObjectId serialized as a 24-character hexadecimal string.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  The user's full name, echoed from the request body.
+</ResponseField>
+
+<ResponseField name="age" type="integer">
+  The user's age, echoed from the request body.
+</ResponseField>
+
+<ResponseField name="email" type="string">
+  The user's email address, echoed from the request body.
+</ResponseField>
+
+## Example Request
+
+```bash
+curl -X POST http://localhost:5000/users/ \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Alice", "age": 30, "email": "alice@example.com"}'
+```
+
+### Request Body
+
+```json
+{
+  "name": "Alice",
+  "age": 30,
+  "email": "alice@example.com"
+}
+```
+
+## Example Response
+
+A successful request returns HTTP `200 OK` with the newly created user, including its assigned `id`.
+
+```json
+{
+  "id": "64a1b2c3d4e5f6789abcdef0",
+  "name": "Alice",
+  "age": 30,
+  "email": "alice@example.com"
+}
+```
+
+## Error Responses
+
+### 400 Bad Request
+
+Returned when the MongoDB insertion does not produce a result.
+
+```json
+{
+  "detail": "The user can't bee added!"
+}
+```

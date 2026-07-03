@@ -1,0 +1,114 @@
+---
+title: "Update a Task — PUT /tasks/{id}"
+sidebarTitle: "Update Task"
+description: "PUT /tasks/{id} performs a partial update on a task using $set. Uses TaskUpdate model — all fields are optional so only provided fields are updated."
+---
+
+The `PUT /tasks/{id}` endpoint performs a partial update on an existing task document. The request body is validated against the `TaskUpdate` model, where every field is `Optional`. Before the update is sent to MongoDB, the `task_update_entity()` helper strips any `None` values from the dict so that only the explicitly provided fields are passed to MongoDB's `$set` operator — fields you omit are left completely unchanged. The endpoint then re-fetches the document and returns the full updated task object.
+
+**PUT** `/tasks/{id}`
+
+## Path Parameters
+
+<ParamField path="id" type="string" required>
+  MongoDB ObjectId expressed as a 24-character hex string (e.g. `64a1b2c3d4e5f6789abcde01`) identifying the task to update.
+</ParamField>
+
+## Request Body
+
+All fields are optional. Include only the fields you want to change.
+
+<ParamField body="title" type="string">
+  New title for the task.
+</ParamField>
+
+<ParamField body="description" type="string">
+  New description for the task.
+</ParamField>
+
+<ParamField body="completed" type="boolean">
+  Updated completion status of the task.
+</ParamField>
+
+<ParamField body="created_by" type="string">
+  Updated user identifier associated with the task.
+</ParamField>
+
+## Example Request — Partial Update
+
+Mark a task as completed without touching any other fields:
+
+```bash
+curl -X PUT http://localhost:5000/tasks/64a1b2c3d4e5f6789abcde01 \
+  -H "Content-Type: application/json" \
+  -d '{"completed": true}'
+```
+
+## Example Request Body — Partial
+
+```json
+{
+  "completed": true
+}
+```
+
+## Example Request Body — Full
+
+```json
+{
+  "title": "Buy groceries",
+  "description": "Milk, eggs, bread, butter",
+  "completed": true,
+  "created_by": "alice@example.com"
+}
+```
+
+## Example Response
+
+```json
+{
+  "id": "64a1b2c3d4e5f6789abcde01",
+  "title": "Buy groceries",
+  "description": "Milk, eggs, bread, butter",
+  "completed": true,
+  "created_by": "alice@example.com"
+}
+```
+
+## Response Fields
+
+<ResponseField name="id" type="string">
+  MongoDB ObjectId serialised as a 24-character hex string.
+</ResponseField>
+
+<ResponseField name="title" type="string">
+  The task title after the update.
+</ResponseField>
+
+<ResponseField name="description" type="string">
+  The task description after the update.
+</ResponseField>
+
+<ResponseField name="completed" type="boolean">
+  The completion status after the update.
+</ResponseField>
+
+<ResponseField name="created_by" type="string">
+  The user identifier after the update.
+</ResponseField>
+
+<Note>
+  Unlike a typical full-replacement PUT, this endpoint uses the `TaskUpdate` model where all fields are `Optional`. The `task_update_entity()` function iterates over the dict and removes any key whose value is `None`, so only the explicitly provided fields are forwarded to MongoDB's `$set` operator. Fields you omit are left exactly as they were.
+</Note>
+
+## Error Responses
+
+| Status | Detail | Cause |
+|--------|--------|-------|
+| `404 Not Found` | `"Task Not Found!"` | No task document exists in MongoDB with the provided `id`. |
+| `422 Unprocessable Entity` | Validation error details | A provided field has an incompatible type (e.g. passing a string for `completed`). |
+| `500 Internal Server Error` | Server error message | Database connection failure or malformed ObjectId string. |
+
+<Warning>
+  Supplying a malformed ObjectId (not a valid 24-character hex string) will cause `bson.errors.InvalidId` to be raised, resulting in a `500` error. Always use an `id` obtained from a previous create or list response.
+</Warning>

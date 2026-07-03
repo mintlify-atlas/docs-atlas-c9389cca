@@ -1,47 +1,176 @@
 ---
-title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+title: "Get Started with FastAPI CRUD MongoDB in 5 Minutes"
+sidebarTitle: "Quickstart"
+description: "Learn how to install, configure, and run the FastAPI CRUD MongoDB API locally, then make your first HTTP request to create a user."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
-
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
-
-## Prerequisites
-
-Before you begin, you must have:
-
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
-
-## Get started
+This quickstart walks you through everything you need to go from a fresh clone to a running server and a successful API call. By the end you will have the FastAPI CRUD MongoDB application serving requests on your machine and a User record created in your local MongoDB database.
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
+
+  <Step title="Prerequisites">
+    Ensure the following are installed on your machine before continuing:
+
+    - **Python 3.10 or newer** — verify with `python --version`.
+    - **MongoDB Community Edition** — the API connects to a local MongoDB instance with no authentication. Download and install it from the official page:
+      [mongodb.com/try/download/community](https://www.mongodb.com/try/download/community)
+
+    Once MongoDB is installed, make sure the `mongod` service is enabled so it starts automatically, or plan to start it manually in Step 5.
+  </Step>
+
+  <Step title="Clone the Repository">
+    Clone the project from GitHub and move into the project directory:
 
     ```bash
-    npm install your-package
+    git clone https://github.com/tutosrive/fastapi-CRUD-MongoDB.git && cd fastapi-CRUD-MongoDB
     ```
   </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
+
+  <Step title="Create a Virtual Environment">
+    Create an isolated Python virtual environment inside the project folder and activate it. The activation command differs by operating system:
 
     ```bash
-    your-cli init
+    python -m venv .venv
     ```
+
+    <Tabs>
+      <Tab title="Windows">
+        ```bash
+        .venv\Scripts\activate
+        ```
+      </Tab>
+      <Tab title="Linux / macOS">
+        ```bash
+        source .venv/bin/activate
+        ```
+      </Tab>
+    </Tabs>
+
+    Your shell prompt will update with `(.venv)` to confirm the environment is active.
   </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
+
+  <Step title="Install Dependencies">
+    With the virtual environment active, install the pinned dependencies from `requirements.txt`:
 
     ```bash
-    your-cli start
+    pip install -r requirements.txt
+    ```
+
+    This installs two packages:
+
+    | Package              | Version   | Purpose                                          |
+    | -------------------- | --------- | ------------------------------------------------ |
+    | `fastapi[standard]`  | `0.122.0` | Web framework — includes Pydantic v2 and Uvicorn. |
+    | `pymongo`            | `4.15.4`  | Official MongoDB driver for Python.              |
+  </Step>
+
+  <Step title="Start MongoDB">
+    The application connects to MongoDB on `localhost:27017` — the default address — with no extra configuration required. Start the MongoDB service if it is not already running:
+
+    <Tabs>
+      <Tab title="Windows">
+        ```bash
+        # If installed as a service (most common)
+        net start MongoDB
+        ```
+      </Tab>
+      <Tab title="Linux / macOS">
+        ```bash
+        # systemd (Linux)
+        sudo systemctl start mongod
+
+        # Homebrew (macOS)
+        brew services start mongodb-community
+        ```
+      </Tab>
+    </Tabs>
+
+    You can verify the daemon is reachable by running `mongosh` — if it connects without error, you are good to go.
+  </Step>
+
+  <Step title="Run the Server">
+    Start the API with Uvicorn. Choose the command that matches your workflow:
+
+    **Production (no auto-reload):**
+
+    ```bash
+    uvicorn main:app
+    ```
+
+    **Development (auto-reload on file changes, port 5000):**
+
+    ```bash
+    uvicorn main:app --reload --port 5000
+    ```
+
+    You should see output similar to:
+
+    ```
+    INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+    ```
+
+    Or, when using the dev command:
+
+    ```
+    INFO:     Uvicorn running on http://127.0.0.1:5000 (Press CTRL+C to quit)
+    INFO:     Started reloader process using WatchFiles
     ```
   </Step>
+
+  <Step title="Make Your First Request">
+    With the server running, create your first User by sending a `POST` request to `/users/`. The `id` field is optional in the request body — MongoDB assigns it automatically and the API returns the full object including the generated `id`.
+
+    ```bash
+    curl -X POST http://127.0.0.1:8000/users/ \
+      -H "Content-Type: application/json" \
+      -d '{"name": "Alice", "age": 30, "email": "alice@example.com"}'
+    ```
+
+    A successful response returns `200 OK` with the newly created user, including the auto-generated MongoDB ObjectId serialised as a string:
+
+    ```json
+    {
+      "id": "64f1a2b3c4d5e6f7a8b9c0d1",
+      "name": "Alice",
+      "age": 30,
+      "email": "alice@example.com"
+    }
+    ```
+
+    You can now retrieve Alice by her `id`:
+
+    ```bash
+    curl http://127.0.0.1:8000/users/64f1a2b3c4d5e6f7a8b9c0d1
+    ```
+
+    Or list all users:
+
+    ```bash
+    curl http://127.0.0.1:8000/users/
+    ```
+  </Step>
+
 </Steps>
 
 <Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
-
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
+  Open **[http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)** (or port `5000` if you used the dev command) to access the auto-generated **Swagger UI**. Every endpoint for Users and Tasks is listed there with interactive request forms — no additional tooling needed to explore the full API.
 </Tip>
+
+## What's Next
+
+<CardGroup cols={2}>
+  <Card
+    title="API Reference"
+    icon="book-open"
+    href="/api-reference/overview"
+  >
+    Browse the complete endpoint reference for all User and Task operations, including request bodies, path parameters, and response schemas.
+  </Card>
+  <Card
+    title="Data Models"
+    icon="database"
+    href="/guides/data-models"
+  >
+    Understand the Pydantic models, MongoDB serialisation schemas, and the difference between `Task` and `TaskUpdate`.
+  </Card>
+</CardGroup>

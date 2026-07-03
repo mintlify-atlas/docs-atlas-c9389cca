@@ -1,0 +1,95 @@
+---
+title: "Create a New Task — POST /tasks/"
+sidebarTitle: "Create Task"
+description: "POST /tasks/ inserts a new task document into MongoDB. Requires title, description, and created_by. The completed field defaults to false."
+---
+
+The `POST /tasks/` endpoint accepts a JSON request body that conforms to the `Task` model and inserts a new document into the MongoDB `task` collection. On success, the controller re-fetches the newly inserted document by its generated `_id`, converts it with `task_entity()`, and returns the full task object — including the MongoDB-assigned `id` — with an HTTP 200 response. If the insert operation fails, a `400 Bad Request` is returned.
+
+**POST** `/tasks/`
+
+## Request Body
+
+<ParamField body="title" type="string" required>
+  A short, human-readable title for the task (e.g. `"Buy groceries"`).
+</ParamField>
+
+<ParamField body="description" type="string" required>
+  A detailed description of what the task involves (e.g. `"Milk, eggs, bread"`).
+</ParamField>
+
+<ParamField body="created_by" type="string" required>
+  An identifier for the user creating the task. Typically an email address or username (e.g. `"alice@example.com"`).
+</ParamField>
+
+<ParamField body="completed" type="boolean">
+  Whether the task is already completed at creation time. Defaults to `false` if omitted.
+</ParamField>
+
+## Example Request
+
+```bash
+curl -X POST http://localhost:5000/tasks/ \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Buy groceries",
+    "description": "Milk, eggs, bread",
+    "created_by": "alice@example.com"
+  }'
+```
+
+## Example Request Body
+
+```json
+{
+  "title": "Buy groceries",
+  "description": "Milk, eggs, bread",
+  "created_by": "alice@example.com"
+}
+```
+
+## Example Response
+
+```json
+{
+  "id": "64a1b2c3d4e5f6789abcde01",
+  "title": "Buy groceries",
+  "description": "Milk, eggs, bread",
+  "completed": false,
+  "created_by": "alice@example.com"
+}
+```
+
+## Response Fields
+
+<ResponseField name="id" type="string">
+  MongoDB ObjectId assigned to the new document, serialised as a 24-character hex string. Use this value in subsequent `GET`, `PUT`, or `DELETE` calls.
+</ResponseField>
+
+<ResponseField name="title" type="string">
+  The task title as provided in the request body.
+</ResponseField>
+
+<ResponseField name="description" type="string">
+  The task description as provided in the request body.
+</ResponseField>
+
+<ResponseField name="completed" type="boolean">
+  Reflects the `completed` value from the request. Always `false` when the field is omitted.
+</ResponseField>
+
+<ResponseField name="created_by" type="string">
+  The user identifier as provided in the request body.
+</ResponseField>
+
+<Tip>
+  The `completed` field defaults to `false` at the model level (`Optional[bool] = False`), so you never need to include it in the request body when creating a new, incomplete task.
+</Tip>
+
+## Error Responses
+
+| Status | Detail | Cause |
+|--------|--------|-------|
+| `400 Bad Request` | `"The task can't bee added!"` | MongoDB `insert_one()` did not return a result. |
+| `422 Unprocessable Entity` | Validation error details | One or more required fields (`title`, `description`, `created_by`) are missing or have the wrong type. |
+| `500 Internal Server Error` | Server error message | Database connection failure or unexpected exception. |

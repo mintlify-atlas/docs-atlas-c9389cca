@@ -1,0 +1,68 @@
+---
+title: "Get a User by ID — GET /users/{id}"
+sidebarTitle: "Get User"
+description: "GET /users/{id} retrieves a single user document by its MongoDB ObjectId. Returns 404 if the user does not exist."
+---
+
+The `GET /users/{id}` endpoint looks up a single user document in the MongoDB `local.user` collection by its ObjectId. The `id` path parameter must be a valid 24-character hexadecimal string matching a stored document's `_id`. If no document is found for the given ID, the controller raises an HTTP `404` exception with the detail `"User Not Found!"`.
+
+**GET** `/users/{id}`
+
+## Path Parameters
+
+<ParamField path="id" type="string" required>
+  MongoDB ObjectId (24-character hex string) identifying the user document to retrieve. Example: `64a1b2c3d4e5f6789abcdef0`.
+</ParamField>
+
+## Response Fields
+
+<ResponseField name="id" type="string">
+  The MongoDB ObjectId serialized as a 24-character hexadecimal string.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  The user's full name.
+</ResponseField>
+
+<ResponseField name="age" type="integer">
+  The user's age.
+</ResponseField>
+
+<ResponseField name="email" type="string">
+  The user's email address.
+</ResponseField>
+
+## Example Request
+
+```bash
+curl http://localhost:5000/users/64a1b2c3d4e5f6789abcdef0
+```
+
+## Example Response
+
+A successful request returns HTTP `200 OK` with a single user object.
+
+```json
+{
+  "id": "64a1b2c3d4e5f6789abcdef0",
+  "name": "Alice",
+  "age": 30,
+  "email": "alice@example.com"
+}
+```
+
+## Error Responses
+
+### 404 Not Found
+
+Returned when no user document exists for the provided `id`.
+
+```json
+{
+  "detail": "User Not Found!"
+}
+```
+
+<Warning>
+  Passing a string that is not a valid 24-character hexadecimal ObjectId (for example, a randomly typed string) will cause a `bson.errors.InvalidId` exception. Always ensure `id` is a properly formatted ObjectId.
+</Warning>

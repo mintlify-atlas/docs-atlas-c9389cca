@@ -1,0 +1,127 @@
+---
+title: "FastAPI CRUD MongoDB REST API Reference"
+sidebarTitle: "Overview"
+description: "Complete reference for the FastAPI CRUD MongoDB REST API: base URL, all endpoints, request/response formats, and error handling conventions."
+---
+
+This is a RESTful API built with FastAPI (version `2025.0.1.0`) that provides full CRUD endpoints for two resources — **Users** and **Tasks** — backed by a MongoDB database. All request and response bodies use JSON. The API is structured around three routers (`General`, `User`, and `Task`) and is self-documenting through FastAPI's built-in OpenAPI support.
+
+## Base URL
+
+The server binds to `localhost` by default. The port depends on how you start the application:
+
+| Mode | Base URL |
+|------|----------|
+| Default | `http://localhost:8000` |
+| Dev mode (`--port 5000`) | `http://localhost:5000` |
+
+<Note>
+  Both URLs above are local development addresses. The API is not deployed to a remote host — you must run the FastAPI server on your own machine to use these endpoints.
+</Note>
+
+## Interactive Docs
+
+FastAPI automatically generates interactive API documentation from the OpenAPI schema. Once the server is running, you can explore all endpoints directly in your browser:
+
+- **Swagger UI** — [`/docs`](http://localhost:8000/docs): A full interactive playground where you can inspect schemas, fill in request bodies, and execute live requests.
+- **ReDoc** — [`/redoc`](http://localhost:8000/redoc): A clean, read-only reference layout that displays all endpoints and schemas in a single scrollable page.
+
+No setup is required — both interfaces are served automatically by FastAPI.
+
+## Authentication
+
+This API has no authentication layer. All endpoints are publicly accessible without any token, API key, or session credential.
+
+<Warning>
+  This API is unauthenticated and is intended strictly for local development and learning purposes. Do not deploy it in a production environment without first implementing an authentication and authorization strategy (for example, OAuth2 with JWT tokens using FastAPI's built-in `Security` utilities).
+</Warning>
+
+## All Endpoints
+
+The table below lists every route registered across all three routers.
+
+| Method | Path | Description | Tag |
+|--------|------|-------------|-----|
+| `GET` | `/` | Welcome message | General |
+| `GET` | `/users/` | List all users | User |
+| `GET` | `/users/{id}` | Get user by ID | User |
+| `POST` | `/users/` | Create a user | User |
+| `PUT` | `/users/{id}` | Update a user | User |
+| `DELETE` | `/users/{id}` | Delete a user | User |
+| `GET` | `/tasks/` | List all tasks | Task |
+| `GET` | `/tasks/{id}` | Get task by ID | Task |
+| `POST` | `/tasks/` | Create a task | Task |
+| `PUT` | `/tasks/{id}` | Update a task | Task |
+| `DELETE` | `/tasks/{id}` | Delete a task | Task |
+
+## Request & Response Format
+
+All request bodies must be sent as JSON with the `Content-Type: application/json` header. All successful responses are returned as JSON.
+
+Resource IDs (the `id` field on both `User` and `Task` objects) are **MongoDB ObjectId strings** — 24-character lowercase hexadecimal values, for example:
+
+```json
+{
+  "id": "6643f1a2b4e3c2d1a0f9e817"
+}
+```
+
+The `User` model shape accepted and returned by the `/users/` endpoints is:
+
+```json
+{
+  "id": "6643f1a2b4e3c2d1a0f9e817",
+  "name": "Jane Doe",
+  "age": 30,
+  "email": "jane@example.com"
+}
+```
+
+The `Task` model shape accepted and returned by the `/tasks/` endpoints is:
+
+```json
+{
+  "id": "6643f1a2b4e3c2d1a0f9e818",
+  "title": "Write documentation",
+  "description": "Document all API endpoints",
+  "completed": false,
+  "created_by": "6643f1a2b4e3c2d1a0f9e817"
+}
+```
+
+For `PUT /tasks/{id}`, all fields are optional — only the fields you include in the body will be applied to the update.
+
+## Error Responses
+
+The API raises `HTTPException` responses in two scenarios: when a requested resource cannot be found, and when a resource cannot be created. Errors follow FastAPI's default error envelope with a `detail` key.
+
+**404 Not Found** — returned when no document matching the given ID exists in MongoDB:
+
+```json
+{"detail": "User Not Found!"}
+```
+
+```json
+{"detail": "Task Not Found!"}
+```
+
+**400 Bad Request** — returned when a user document fails to be inserted into the database:
+
+```json
+{"detail": "The user can't bee added!"}
+```
+
+<Note>
+  The `"bee"` typo in the 400 error message (`can't bee added`) is present in the source code as-is. If you are consuming this API programmatically, match against the `detail` string exactly or check only the HTTP status code.
+</Note>
+
+## Explore by Resource
+
+<CardGroup cols={2}>
+  <Card title="User Endpoints" icon="user" href="/api-reference/users/list">
+    Browse all CRUD operations for the User resource — list, retrieve, create, update, and delete users.
+  </Card>
+  <Card title="Task Endpoints" icon="list-check" href="/api-reference/tasks/list">
+    Browse all CRUD operations for the Task resource — list, retrieve, create, update, and delete tasks.
+  </Card>
+</CardGroup>
