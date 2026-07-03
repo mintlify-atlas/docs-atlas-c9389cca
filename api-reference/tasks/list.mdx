@@ -1,7 +1,7 @@
 ---
-title: "List All Tasks — GET /tasks/"
+title: "List All Tasks — GET /tasks/ — FastAPI MongoDB API"
 sidebarTitle: "List Tasks"
-description: "GET /tasks/ returns an array of all task documents in MongoDB. Each task includes id, title, description, completed status, and created_by."
+description: "GET /tasks/ returns a JSON array of all task documents in MongoDB, each with id, title, description, completed status, and created_by field."
 ---
 
 The `GET /tasks/` endpoint retrieves every task document stored in MongoDB and returns them as a JSON array. No filtering, pagination, or authentication parameters are required. If no tasks exist in the collection yet, the endpoint returns an empty array (`[]`) rather than an error — making it safe to call at any time without defensive handling on the client.

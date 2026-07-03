@@ -1,7 +1,7 @@
 ---
-title: "Delete a Task — DELETE /tasks/{id}"
+title: "Delete a Task — DELETE /tasks/{id} — FastAPI MongoDB"
 sidebarTitle: "Delete Task"
-description: "DELETE /tasks/{id} removes a task document from MongoDB by ObjectId. Returns HTTP 204 No Content on success, 404 if not found."
+description: "DELETE /tasks/{id} permanently removes a task from MongoDB by ObjectId. Returns HTTP 204 No Content on success and 404 if the task is not found."
 ---
 
 The `DELETE /tasks/{id}` endpoint permanently removes a task document from the MongoDB `task` collection. The controller uses `find_one_and_delete({'_id': ObjectId(id)})` which atomically finds and deletes the document in a single operation. On success it returns a FastAPI `Response` with HTTP status `204 No Content` and an empty body. If no document matches the given `id`, the server raises an `HTTPException` with status `404` and the detail `"Task Not Found!"`. This operation is irreversible — there is no soft-delete or recovery mechanism.

@@ -1,7 +1,7 @@
 ---
-title: "Get a Task by ID — GET /tasks/{id}"
+title: "Get Single Task by ID — GET /tasks/{id} — FastAPI"
 sidebarTitle: "Get Task"
-description: "GET /tasks/{id} retrieves a single task document by its MongoDB ObjectId. Returns 404 if the task does not exist."
+description: "GET /tasks/{id} fetches a single task document from MongoDB by ObjectId. Returns all five task fields, or 404 Task Not Found! if missing."
 ---
 
 The `GET /tasks/{id}` endpoint looks up a single task document in MongoDB using the provided ObjectId string. The controller calls `find_one({'_id': ObjectId(id)})`, converts the raw BSON document to a clean Python dict via `task_entity()`, and returns it as a JSON response. If no document matches the given `id`, the server raises an `HTTPException` with status `404` and the detail message `"Task Not Found!"`.

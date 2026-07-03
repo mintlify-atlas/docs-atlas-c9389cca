@@ -1,7 +1,7 @@
 ---
-title: "Delete a User — DELETE /users/{id}"
+title: "Delete User by ObjectId — DELETE /users/{id} Reference"
 sidebarTitle: "Delete User"
-description: "DELETE /users/{id} removes a user document from MongoDB by ObjectId. Returns HTTP 204 No Content on success, 404 if not found."
+description: "Permanently delete a user document from MongoDB by its ObjectId. Returns HTTP 204 No Content on success, or 404 if no matching user is found."
 ---
 
 The `DELETE /users/{id}` endpoint permanently removes a user document from the MongoDB `local.user` collection. The controller uses `find_one_and_delete` to atomically locate and delete the document matching the provided ObjectId. On success it returns an HTTP `204 No Content` response with an empty body. If no document is found for the given `id`, the API raises HTTP `404 Not Found`.
@@ -23,10 +23,6 @@ curl -X DELETE http://localhost:5000/users/64a1b2c3d4e5f6789abcdef0
 ## Example Response
 
 A successful deletion returns HTTP `204 No Content` with no response body.
-
-```json
-
-```
 
 <Note>
   The response body is intentionally empty on success (HTTP `204 No Content`). No user object is returned — use `GET /users/{id}` before deletion if you need to capture the document's data.

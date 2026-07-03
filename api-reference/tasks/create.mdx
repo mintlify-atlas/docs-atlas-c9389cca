@@ -1,7 +1,7 @@
 ---
-title: "Create a New Task — POST /tasks/"
+title: "Create a New Task — POST /tasks/ — FastAPI MongoDB"
 sidebarTitle: "Create Task"
-description: "POST /tasks/ inserts a new task document into MongoDB. Requires title, description, and created_by. The completed field defaults to false."
+description: "POST /tasks/ inserts a new task into MongoDB. title, description, and created_by are required. completed is optional and defaults to false."
 ---
 
 The `POST /tasks/` endpoint accepts a JSON request body that conforms to the `Task` model and inserts a new document into the MongoDB `task` collection. On success, the controller re-fetches the newly inserted document by its generated `_id`, converts it with `task_entity()`, and returns the full task object — including the MongoDB-assigned `id` — with an HTTP 200 response. If the insert operation fails, a `400 Bad Request` is returned.

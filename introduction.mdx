@@ -120,7 +120,7 @@ from pymongo import MongoClient
 mong_conn = MongoClient()
 ```
 
-Controllers import `mong_conn` directly and access collections through it (e.g. `mong_conn["db_name"]["users"]`).
+Controllers import `mong_conn` directly and access collections through it — for example, `mong_conn.local.user` for the users collection and `mong_conn.local.task` for tasks. Both collections live in MongoDB's built-in `local` database.
 
 ## Interactive API Documentation
 

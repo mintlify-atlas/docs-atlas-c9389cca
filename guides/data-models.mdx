@@ -1,5 +1,5 @@
 ---
-title: "User and Task Data Models in FastAPI CRUD MongoDB"
+title: "User and Task Pydantic Models in FastAPI CRUD MongoDB"
 sidebarTitle: "Data Models"
 description: "Pydantic model definitions for User and Task resources, including field types, defaults, and how MongoDB documents map to API responses."
 ---
@@ -130,7 +130,7 @@ class TaskUpdate(BaseModel):
 </ParamField>
 
 <ParamField body="completed" type="Optional[bool]" default="false">
-  Updated completion status. Send `true` to mark the task complete, `false` to reopen it.
+  Updated completion status. Send `true` to mark the task complete, `false` to reopen it. Note that this field defaults to `false` (not `None`), so `task_update_entity()` will **not** strip it — if you omit `completed` from the request body, FastAPI uses the model default of `false`, and MongoDB's `$set` will overwrite the stored value with `false`. To leave `completed` unchanged, you must explicitly pass the current value.
 </ParamField>
 
 <ParamField body="created_by" type="Optional[str]" default="None">
@@ -164,7 +164,7 @@ def task_update_entity(item: dict) -> dict:
 
 - **`task_entity()`** — converts a single MongoDB task document to a JSON-ready dict, mapping `_id` → `id` as a string.
 - **`tasks_entity()`** — applies `task_entity()` to every document in a list or cursor.
-- **`task_update_entity()`** — takes the dict produced by `TaskUpdate.model_dump()` and removes every key whose value is `None`. The resulting dict is passed directly to MongoDB's `$set` operator, ensuring that only the fields explicitly provided by the client are updated in the database. Fields absent from the request body remain untouched in the stored document.
+- **`task_update_entity()`** — takes the dict produced by `TaskUpdate.model_dump()` and removes every key whose value is `None`. The resulting dict is passed directly to MongoDB's `$set` operator, so only non-`None` fields are written to MongoDB. Fields that default to `None` (such as `title`, `description`, and `created_by`) are stripped when omitted, leaving those fields untouched in the stored document. The `completed` field is the exception: its default is `False`, not `None`, so it is never stripped — omitting `completed` from the request body will cause `$set` to write `false` to the stored document. Always pass the current value of `completed` explicitly if you do not intend to change it.
 
 ---
 

@@ -1,7 +1,7 @@
 ---
-title: "Get a User by ID — GET /users/{id}"
+title: "Retrieve a Single User — GET /users/{id} Reference"
 sidebarTitle: "Get User"
-description: "GET /users/{id} retrieves a single user document by its MongoDB ObjectId. Returns 404 if the user does not exist."
+description: "Retrieve a single user document by its 24-character MongoDB ObjectId. Returns the user object or a 404 error if no match is found."
 ---
 
 The `GET /users/{id}` endpoint looks up a single user document in the MongoDB `local.user` collection by its ObjectId. The `id` path parameter must be a valid 24-character hexadecimal string matching a stored document's `_id`. If no document is found for the given ID, the controller raises an HTTP `404` exception with the detail `"User Not Found!"`.

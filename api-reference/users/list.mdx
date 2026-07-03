@@ -1,7 +1,7 @@
 ---
-title: "List All Users — GET /users/"
+title: "List All Users — Retrieve Every User via GET /users/"
 sidebarTitle: "List Users"
-description: "GET /users/ returns an array of all user documents stored in MongoDB. Each user includes id, name, age, and email fields."
+description: "Retrieve every user document stored in the MongoDB local.user collection. Returns a JSON array of objects, each with id, name, age, and email."
 ---
 
 The `GET /users/` endpoint retrieves every user document stored in the MongoDB `local.user` collection and returns them as a JSON array. Each element is serialized through the `user_entity` schema, which maps MongoDB's internal `_id` field to a plain string `id`. If no users have been created yet, the endpoint returns an empty array rather than an error.

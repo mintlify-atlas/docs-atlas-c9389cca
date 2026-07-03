@@ -1,10 +1,10 @@
 ---
-title: "Update a Task — PUT /tasks/{id}"
+title: "Partially Update a Task — PUT /tasks/{id} — FastAPI"
 sidebarTitle: "Update Task"
-description: "PUT /tasks/{id} performs a partial update on a task using $set. Uses TaskUpdate model — all fields are optional so only provided fields are updated."
+description: "PUT /tasks/{id} partially updates a task via MongoDB $set. All TaskUpdate fields are optional — only provided fields overwrite existing values."
 ---
 
-The `PUT /tasks/{id}` endpoint performs a partial update on an existing task document. The request body is validated against the `TaskUpdate` model, where every field is `Optional`. Before the update is sent to MongoDB, the `task_update_entity()` helper strips any `None` values from the dict so that only the explicitly provided fields are passed to MongoDB's `$set` operator — fields you omit are left completely unchanged. The endpoint then re-fetches the document and returns the full updated task object.
+The `PUT /tasks/{id}` endpoint performs a partial update on an existing task document. The request body is validated against the `TaskUpdate` model, where every field is `Optional`. Before the update is sent to MongoDB, the `task_update_entity()` helper strips any `None`-valued keys from the dict so that only the explicitly provided fields are passed to MongoDB's `$set` operator. The endpoint then re-fetches the document and returns the full updated task object.
 
 **PUT** `/tasks/{id}`
 
@@ -98,8 +98,12 @@ curl -X PUT http://localhost:5000/tasks/64a1b2c3d4e5f6789abcde01 \
 </ResponseField>
 
 <Note>
-  Unlike a typical full-replacement PUT, this endpoint uses the `TaskUpdate` model where all fields are `Optional`. The `task_update_entity()` function iterates over the dict and removes any key whose value is `None`, so only the explicitly provided fields are forwarded to MongoDB's `$set` operator. Fields you omit are left exactly as they were.
+  Unlike a typical full-replacement PUT, this endpoint uses the `TaskUpdate` model where all fields are `Optional`. The `task_update_entity()` function iterates over the dict and removes any key whose value is `None`, so only fields that are explicitly provided (and non-`None`) are forwarded to MongoDB's `$set` operator. Fields whose value is `None` are stripped and left unchanged in MongoDB.
 </Note>
+
+<Warning>
+  The `completed` field in `TaskUpdate` has a model-level default of `false` — not `None`. This means that if you omit `completed` from the request body entirely, Pydantic will populate it as `false` before `task_update_entity()` runs. Because `false` is not `None`, it will **not** be stripped, and MongoDB will overwrite the task's `completed` value with `false`. Always include `completed` explicitly in your request body if you intend to set it to `true`, or if you want the existing value preserved.
+</Warning>
 
 ## Error Responses
 

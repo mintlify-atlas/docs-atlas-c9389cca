@@ -1,5 +1,5 @@
 ---
-title: "FastAPI CRUD MongoDB REST API Reference"
+title: "FastAPI + MongoDB CRUD REST API Reference Overview"
 sidebarTitle: "Overview"
 description: "Complete reference for the FastAPI CRUD MongoDB REST API: base URL, all endpoints, request/response formats, and error handling conventions."
 ---
@@ -27,14 +27,6 @@ FastAPI automatically generates interactive API documentation from the OpenAPI s
 - **ReDoc** — [`/redoc`](http://localhost:8000/redoc): A clean, read-only reference layout that displays all endpoints and schemas in a single scrollable page.
 
 No setup is required — both interfaces are served automatically by FastAPI.
-
-## Authentication
-
-This API has no authentication layer. All endpoints are publicly accessible without any token, API key, or session credential.
-
-<Warning>
-  This API is unauthenticated and is intended strictly for local development and learning purposes. Do not deploy it in a production environment without first implementing an authentication and authorization strategy (for example, OAuth2 with JWT tokens using FastAPI's built-in `Security` utilities).
-</Warning>
 
 ## All Endpoints
 
@@ -105,14 +97,18 @@ The API raises `HTTPException` responses in two scenarios: when a requested reso
 {"detail": "Task Not Found!"}
 ```
 
-**400 Bad Request** — returned when a user document fails to be inserted into the database:
+**400 Bad Request** — returned when a document fails to be inserted into the database:
 
 ```json
 {"detail": "The user can't bee added!"}
 ```
 
+```json
+{"detail": "The task can't bee added!"}
+```
+
 <Note>
-  The `"bee"` typo in the 400 error message (`can't bee added`) is present in the source code as-is. If you are consuming this API programmatically, match against the `detail` string exactly or check only the HTTP status code.
+  The `"bee"` typo in both 400 error messages (`can't bee added`) is present in the source code as-is. If you are consuming this API programmatically, match against the `detail` string exactly or check only the HTTP status code.
 </Note>
 
 ## Explore by Resource
